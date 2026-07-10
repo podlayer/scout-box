@@ -1,0 +1,227 @@
+{
+  "env": {
+    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+    "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "1",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+    "CLAUDE_CODE_DISABLE_CRON": "1",
+    "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS": "1",
+    "CLAUDE_CODE_DISABLE_FAST_MODE": "1",
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+    "CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING": "1",
+    "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
+    "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL": "1",
+    "CLAUDE_CODE_DISABLE_WORKFLOWS": "1",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "0",
+    "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION": "false",
+    "CLAUDE_CODE_EXIT_AFTER_STOP_DELAY": "600000",
+    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "50000",
+    "CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL": "1",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+    "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_AUTO_COMPACT": "1",
+    "DISABLE_COMPACT": "1",
+    "DISABLE_BUG_COMMAND": "1",
+    "DISABLE_DOCTOR_COMMAND": "1",
+    "DISABLE_EXTRA_USAGE_COMMAND": "1",
+    "DISABLE_FEEDBACK_COMMAND": "1",
+    "DISABLE_INSTALLATION_CHECKS": "1",
+    "DISABLE_INSTALL_GITHUB_APP_COMMAND": "1",
+    "DISABLE_UPDATES": "1",
+    "DISABLE_UPGRADE_COMMAND": "1",
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+    "ENABLE_TOOL_SEARCH": "false",
+    "FORCE_PROMPT_CACHING_5M": "1"
+  },
+  "claudeMdExcludes": [
+    "**/CLAUDE.md",
+    "**/.claude/CLAUDE.md",
+    "**/.claude/rules/**"
+  ],
+  "autoMemoryEnabled": false,
+  "disableArtifact": true,
+  "disableBundledSkills": true,
+  "disableClaudeAiConnectors": true,
+  "disableWorkflows": true,
+  "includeGitInstructions": false,
+  "model": "sonnet",
+  "switchModelsOnFlag": false,
+  "worktree": {
+    "bgIsolation": "none"
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "allowRead": [
+        "."
+      ],
+      "allowWrite": [
+        "./results"
+      ],
+      "denyRead": [
+        "~/.ssh",
+        "~/.aws",
+        "~/.kube",
+        "~/.docker",
+        "~/.config",
+        "~/.claude",
+        "~/.gnupg",
+        "~/.profile",
+        "~/.profile/**",
+        "~/.env",
+        "~/.netrc"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "*.anthropic.com"
+      ]
+    },
+    "credentials": {
+      "files": [
+        {
+          "path": "~/.ssh",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.aws/credentials",
+          "mode": "deny"
+        }
+      ],
+      "envVars": [
+        {
+          "name": "CLAUDE_CODE_OAUTH_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "GITHUB_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "AWS_SECRET_ACCESS_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "AWS_ACCESS_KEY_ID",
+          "mode": "deny"
+        }
+      ]
+    }
+  },
+  "permissions": {
+    "allow": [
+      "Read(./**)",
+      "Write(./results/**)",
+      "Edit(./results/**)",
+      "WebSearch",
+      "WebFetch(domain:*)"
+    ],
+    "deny": [
+      "Bash",
+      "Grep",
+      "Glob",
+      "Agent",
+      "Skill",
+      "Artifact",
+      "AskUserQuestion",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "DesignSync",
+      "EnterPlanMode",
+      "EnterWorktree",
+      "ExitPlanMode",
+      "ExitWorktree",
+      "ListMcpResourcesTool",
+      "LSP",
+      "Monitor",
+      "NotebookEdit",
+      "PowerShell",
+      "PushNotification",
+      "ReadMcpResourceTool",
+      "RemoteTrigger",
+      "ReportFindings",
+      "ScheduleWakeup",
+      "SendMessage",
+      "SendUserFile",
+      "ShareOnboardingGuide",
+      "TaskCreate",
+      "TaskGet",
+      "TaskList",
+      "TaskOutput",
+      "TaskStop",
+      "TaskUpdate",
+      "TodoWrite",
+      "WaitForMcpServers",
+      "Workflow",
+      "Read(//Users/*/.ssh/**)",
+      "Read(//Users/*/.aws/**)",
+      "Read(//Users/*/.claude/**)",
+      "Read(//Users/*/.config/**)",
+      "Read(//Users/*/.profile)",
+      "Read(//Users/*/.profile/**)",
+      "Read(//Users/*/.gnupg/**)",
+      "Read(//Users/*/.netrc)",
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(//home/*/.ssh/**)",
+      "Read(//home/*/.aws/**)",
+      "Read(//home/*/.claude/**)",
+      "Read(//home/*/.config/**)",
+      "Read(//home/*/.profile)",
+      "Read(//home/*/.profile/**)",
+      "Read(//home/*/.gnupg/**)",
+      "Read(//home/*/.netrc)"
+    ],
+    "defaultMode": "dontAsk"
+  },
+  "disabledMcpServers": [
+    "claude.ai Gmail",
+    "claude.ai Google Calendar",
+    "claude.ai Google Drive",
+    "claude.ai Slack",
+    "claude_design",
+    "computer-use"
+  ],
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/log.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/log.sh"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/log.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

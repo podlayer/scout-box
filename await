@@ -1,0 +1,45 @@
+#!/bin/bash
+# ./await <session-id> [timeout-seconds] — wait for a dispatched session to finish.
+# The box's own hooks log every event to .claude/hooks/logs/<session-id>.jsonl
+# (see .claude/hooks/log.sh); this script reads that log and nothing else.
+# Exit: 0 done (prints what was written) · 3 timeout · 4 safety-flagged ·
+#       5 hanging on a prompt (attach to answer it; the session is left running).
+
+SID="${1:?usage: ./await <session-id> [timeout-seconds]}"
+TIMEOUT="${2:-${AWAIT_TIMEOUT:-1800}}"
+
+cd "$(dirname -- "$0")" || exit
+START=$SECONDS
+
+log() { cat .claude/hooks/logs/"$SID"*.jsonl 2>/dev/null; }
+
+until log | grep -q '"event":"Stop"'; do
+  PROMPTED=$(log | grep '"event":"Notification"' | grep -i 'permission' | head -1)
+  if [ -n "$PROMPTED" ]; then
+    echo "hanging: session $SID raised a permission prompt — answer it with: claude attach $SID"
+    echo "$PROMPTED"
+    exit 5
+  fi
+  if [ $((SECONDS - START)) -ge "$TIMEOUT" ]; then
+    echo "timeout after ${TIMEOUT}s: session $SID"
+    exit 3
+  fi
+  sleep 2
+done
+
+claude stop "$SID" >/dev/null 2>&1 || true
+
+FLAG=$(claude logs "$SID" 2>/dev/null | grep -iE 'safety filter|classifier|flagged' | head -1 || true)
+if [ -n "$FLAG" ]; then
+  echo "flagged: session $SID — $FLAG"
+  exit 4
+fi
+
+WROTE=$(log | jq -r 'select(.event == "PostToolUse") | .path // empty' 2>/dev/null | sort -u)
+if [ -n "$WROTE" ]; then
+  echo "done — wrote:"
+  printf '  %s\n' $WROTE
+else
+  echo "done — no files written; read the reply with: claude logs $SID"
+fi
+exit 0

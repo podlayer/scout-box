@@ -1,0 +1,57 @@
+#!/bin/bash
+# Launch a sandboxed web-research scout: ./scout [--async] [effort] <brief|"prompt">
+# Blocks until the session finishes (via ./await) unless --async or SCOUT_ASYNC=1.
+
+set -e
+
+EFFORT="medium"
+ASYNC="${SCOUT_ASYNC:-0}"
+
+ARGS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --async) ASYNC=1; shift ;;
+    *) ARGS+=("$1"); shift ;;
+  esac
+done
+set -- "${ARGS[@]}"
+
+PROMPT="$1"
+if [[ $# -gt 1 ]]; then
+  case "$1" in
+    low|medium|high|xhigh|max)
+        EFFORT="$1"
+        shift
+        ;;
+  esac
+  PROMPT="$@"
+fi
+
+AGENT="$(basename -- "$0")"
+
+cd "$(dirname -- "$0")" || exit
+
+# A bare brief path dispatches that file, embedded via @-inclusion.
+if [ -f "$PROMPT" ]; then
+  PROMPT="Your instructions: @$PROMPT — follow the brief exactly."
+fi
+
+# A blank system prompt strips cwd awareness; inject it so tool calls resolve
+# relative paths instead of inventing absolute ones from /.
+PROMPT="Working directory: $PWD — resolve every relative path against it, using absolute paths in tool calls. $PROMPT"
+
+find .claude/hooks/logs -name '*.jsonl' -mtime +7 -delete 2>/dev/null || true
+
+# Permissions ride the CLI: project-settings allow rules are workspace-trust-
+# gated and background sessions never see the trust dialog. CLI grants aren't
+# trust-gated, and dontAsk turns any residual prompt into an auto-deny —
+# fail-fast, still fail-closed, no hang.
+# --tools/--allowedTools are variadic; keep the prompt FIRST or it gets swallowed.
+OUT="$(claude "$PROMPT" --agent "$AGENT" --background --effort "$EFFORT" --setting-sources "project" --system-prompt "" --tools "WebSearch,WebFetch,Read,Write,Edit" --permission-mode dontAsk --allowedTools "WebSearch,WebFetch(domain:*),Read(./**),Write(./results/**),Edit(./results/**)" 2>&1)"
+echo "$OUT" | head -1
+SID="$(printf '%s' "$OUT" | sed $'s/\x1b\\[[0-9;]*m//g' | grep -oE 'backgrounded · [a-f0-9]+' | awk '{print $NF}' || true)"
+
+if [ "$ASYNC" = "1" ] || [ -z "$SID" ]; then
+  exit 0
+fi
+exec ./await "$SID"

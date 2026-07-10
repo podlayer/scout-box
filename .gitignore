@@ -1,0 +1,5 @@
+briefs/*
+!briefs/.gitkeep
+results/*
+!results/.gitkeep
+.claude/hooks/logs/
